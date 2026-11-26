@@ -399,6 +399,18 @@
     border-bottom-right-radius: 0.25rem;
 }
 
+/* Die Breitenbegrenzung gehoert auf das FlexItem, das UI5 um den Text legt.
+   Dieses ist nur so breit wie sein Inhalt: ein prozentuales max-width auf der
+   Blase selbst waere immer schmaler als der Text und braeche ihn um. */
+.picoBubbleRowUser > .sapMFlexItem {
+    max-width: 85%;
+}
+
+.picoBubbleRowUser .picoBubbleUser {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
 /* Antwort von PICO: links, helle Farbe */
 .picoBubblePico {
     background-color: #F1EAF7;

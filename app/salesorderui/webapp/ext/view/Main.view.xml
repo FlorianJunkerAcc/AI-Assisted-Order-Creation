@@ -127,7 +127,7 @@
 <!--   Chat-Verlauf: eigene Eingaben rechts, Antworten von PICO links   -->
 <VBox id="picoChatMessages" items="{pico>/messages}" width="100%" class="sapUiSmallMarginBottom">
 <VBox width="100%">
-<HBox visible="{= ${pico>role} === 'user'}" justifyContent="End" width="100%" class="picoBubbleRow">
+<HBox visible="{= ${pico>role} === 'user'}" justifyContent="End" width="100%" class="picoBubbleRow picoBubbleRowUser">
 <Text text="{pico>text}" wrapping="true" class="picoBubble picoBubbleUser"/>
 </HBox>
 <HBox visible="{= ${pico>role} !== 'user'}" justifyContent="Start" width="100%" class="picoBubbleRow">
