@@ -2,7 +2,7 @@ using {sap.capire.bookshop as my} from '../db/schema';
 
 service CatalogService {
 
-  /** For displaying lists of Books */
+  /** For displaying lists of Book*/
   @readonly
   entity ListOfBooks as
     projection on Books {
