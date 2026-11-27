@@ -46,7 +46,17 @@ service SalesCloud {
             ID           : String(35);
             BuyerPartyID : String(60);
             SalesUnitPartyID : String(60);
+            // "Owner" in der Sales-Cloud-Oberflaeche.
+            EmployeeResponsiblePartyID : String(60);
             DateTime     : Timestamp;
+    }
+
+    // Mitarbeiterstamm, um die angemeldete Person per E-Mail zu finden.
+    @readonly
+    entity EmployeeCollection {
+        key ObjectID   : String(70);
+            EmployeeID : String(20);
+            Email      : String(255);
     }
 
     entity CustomerOrderItemCollection {

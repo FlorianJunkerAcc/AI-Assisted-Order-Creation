@@ -540,8 +540,50 @@ export default cds.service.impl(async function () {
         ProductOtherDescriptionsCollection,
         InternalPriceDiscountListItemsCollection,
         CustomerOrderCollection,
-        CustomerOrderItemCollection
+        CustomerOrderItemCollection,
+        EmployeeCollection
     } = salesCloud.entities;
+
+    /**
+     * Ermittelt die Sales-Cloud-Mitarbeiter-ID der angemeldeten Person ueber
+     * deren E-Mail-Adresse. Gibt null zurueck, wenn es keine eindeutige
+     * Zuordnung gibt; die Order wird dann ohne Owner-Angabe angelegt.
+     */
+    const findEmployeeID = async (user) => {
+        const email = String(user?.attr?.email || user?.id || "").trim();
+        if (!email.includes("@")) {
+            console.warn("No email for the logged-on user; owner not set.");
+            return null;
+        }
+        try {
+            // Der Filter der Sales Cloud kann Gross-/Kleinschreibung
+            // unterscheiden, daher beide Schreibweisen versuchen.
+            for (const candidate of new Set([email, email.toLowerCase()])) {
+                const employees = getResultRows(await salesCloud.run(
+                    SELECT.from(EmployeeCollection).where({ Email: candidate })
+                ));
+                const ids = [...new Set(employees
+                    .map((employee) => employee.EmployeeID)
+                    .filter(Boolean))];
+                if (ids.length === 1) {
+                    return ids[0];
+                }
+                if (ids.length > 1) {
+                    console.warn(
+                        "Several employees share the user's email; owner not set."
+                    );
+                    return null;
+                }
+            }
+            console.warn("No employee found for the user's email; owner not set.");
+        } catch (error) {
+            console.warn(
+                "Employee lookup failed; owner not set:",
+                getSalesCloudErrorMessage(error)
+            );
+        }
+        return null;
+    };
 
     const loadSalesCloudProducts = async () => {
         const [products, priceItems, otherDescriptions] = await Promise.all([
@@ -911,6 +953,11 @@ export default cds.service.impl(async function () {
             BuyerPartyID: customer.AccountID,
             SalesUnitPartyID: "US1100"
         };
+
+        const employeeID = await findEmployeeID(req.user);
+        if (employeeID) {
+            orderPayload.EmployeeResponsiblePartyID = employeeID;
+        }
 
         let createdOrder;
         try {
