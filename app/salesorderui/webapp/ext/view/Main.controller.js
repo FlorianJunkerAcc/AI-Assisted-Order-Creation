@@ -871,13 +871,14 @@ sap.ui.define(
                             if (oDependencies.items.length > 0) {
                                 this._addAiItemsToOrder(oDependencies.items);
                             }
+                            // Manuelles Hinzufuegen: Hinweis nur als Popup,
+                            // nicht zusaetzlich im PICO-Chat.
                             if (oDependencies.message) {
                                 MessageBox.information(
                                     await this._translateIfGerman(
                                         oDependencies.message
                                     )
                                 );
-                                this._picoSay(oDependencies.message);
                             }
                         } else {
                             await this._setSelectedProduct(
