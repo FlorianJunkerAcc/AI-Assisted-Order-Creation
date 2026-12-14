@@ -283,7 +283,7 @@
 <core:Icon id="voiceListeningIcon" src="sap-icon://microphone" size="1.5rem" color="#0070F2" class="voiceListeningPulse"/>
 <Text id="voiceListeningText" text="{picoI18n>listening}" class="sapUiTinyMarginTop"/>
 </VBox>
-<TextArea id="aiOrderInput" width="100%" rows="2" value="{ui>/recognizedCommand}" liveChange=".onAIInputChange" valueLiveUpdate="true" placeholder="{picoI18n>voicePlaceholder}" class="sapUiTinyMarginBottom"/>
+<TextArea id="aiOrderInput" width="100%" rows="4" value="{ui>/recognizedCommand}" liveChange=".onAIInputChange" valueLiveUpdate="true" placeholder="{picoI18n>voicePlaceholder}" class="sapUiTinyMarginBottom"/>
 <Button id="askPicoButton" text="{picoI18n>askPico}" icon="sap-icon://paper-plane" type="Emphasized" enabled="{ui>/canSubmitAiCommand}" press=".onAskPico" width="100%"/>
 </VBox>
 </VBox>
