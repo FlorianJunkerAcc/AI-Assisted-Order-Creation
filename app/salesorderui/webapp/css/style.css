@@ -426,3 +426,15 @@
 .picoSpeechButton .sapMBtnIcon {
     color: #FFFFFF;
 }
+
+/* SAP-Logo links oben neben dem Seitentitel */
+.picoHeaderLogo {
+    position: fixed !important;
+    top: 0.8rem;
+    left: 1rem;
+    z-index: 10;
+    pointer-events: none;
+}
+.sapFDynamicPageTitleMainHeading {
+    padding-left: 5.5rem;
+}

@@ -2,7 +2,7 @@
 <macros:Page id="Page" title="Create Sales Order" showFooter="true">
 <macros:items>
 <VBox id="salesOrderContent" class="sapUiResponsiveContentPadding" width="100%">
-<Image id="sapLogo" alt="SAP" height="1.6rem" class="sapUiSmallMarginBottom"/>
+<Image id="sapLogo" alt="SAP" height="2.25rem" class="picoHeaderLogo"/>
 <!--   Order Information   -->
 <Panel id="orderHeaderPanel" headerText="{i18n>orderInformation}" expandable="true" expanded="true" width="100%" class="sapUiResponsiveMargin">
 <content>

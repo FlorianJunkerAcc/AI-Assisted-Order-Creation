@@ -35,7 +35,7 @@ const VOICE =process.env.PICO_VOICE || "alloy";
 // naechste probiert (PICO_TRANSCRIBE_MODEL erzwingt ein einzelnes).
 const TRANSCRIBE_MODELS = process.env.PICO_TRANSCRIBE_MODEL
     ? [process.env.PICO_TRANSCRIBE_MODEL]
-    : ["whisper-1", "gpt-4o-mini-transcribe", "gpt-4o-transcribe"];
+    : ["gpt-4o-transcribe", "gpt-4o-mini-transcribe", "whisper-1"];
 // Leer = automatische Erkennung (Deutsch und Englisch). Mit
 // PICO_VOICE_LANGUAGE (z. B. "de" oder "en") laesst sich eine Sprache festlegen.
 const TRANSCRIBE_LANGUAGE = process.env.PICO_VOICE_LANGUAGE || "";
@@ -72,7 +72,9 @@ function sessionConfig(transcribeModel) {
                                   // Englisch richtig zu erkennen.
                                   prompt:
                                       "The speaker uses German or English. " +
-                                      "Product and customer names may be English."
+                                      "Product and customer names may be English. " +
+                                      "Typical terms: Auftragsposition, Gewerbeabfall-Entsorgung, " +
+                                      "Kunde, Menge, Stück, Sales Order."
                               })
                     },
                     // Server-VAD erkennt das Satzende. GPT antwortet nicht
