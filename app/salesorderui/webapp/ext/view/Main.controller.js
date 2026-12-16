@@ -30,6 +30,12 @@ sap.ui.define(
                         this,
                         arguments
                     );
+                    // SAP-Logo aus der UI5-Bibliothek (kein eigenes Bild noetig)
+                    this.byId("sapLogo").setSrc(
+                        sap.ui.require.toUrl(
+                            "sap/ui/core/mimes/logo/sap_50x26.png"
+                        )
+                    );
                     this.getView().setModel(
                         new JSONModel({
                             items: [],

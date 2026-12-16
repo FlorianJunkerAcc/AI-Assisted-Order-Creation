@@ -1120,6 +1120,15 @@ which catalog product is meant, or whether the request is ambiguous.
 A request is ambiguous if the wording could reasonably match more than one
 product in the catalog (for example, a brand name without a specific variant).
 
+A request is NOT ambiguous if it names one catalog product clearly, even if
+the spelling differs slightly: ignore case, hyphens, spaces and the
+German/English variant of the name (for example "Gewerbeabfallentsorgung"
+clearly means "Gewerbeabfall-Entsorgung"), and match the "also called" names
+as well. If one product's name is fully contained in the request, that
+product is meant, even when other products share some of its words (for
+example other products that merely start with the same word). Only ask for
+clarification if two or more products match the request equally well.
+
 Rules:
 
 - If you are confident which single product is meant, return it as a resolved item.
