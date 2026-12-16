@@ -819,6 +819,10 @@ sap.ui.define(
                                 await oProductContext.requestProperty("name");
                             const sUnit =
                                 await oProductContext.requestProperty("unit");
+                            const sProductNumber =
+                                await oProductContext.requestProperty(
+                                    "productNumber"
+                                );
                             const vPrice =
                                 await oProductContext.requestProperty("price");
                             const oOrderModel =
@@ -852,6 +856,7 @@ sap.ui.define(
                             } else {
                                 aItems.push({
                                     product_ID: sProductID,
+                                    productNumber: sProductNumber || "",
                                     productName: sProductName,
                                     unit: sUnit,
                                     quantity: 1,
@@ -1041,6 +1046,8 @@ sap.ui.define(
                         await oProductContext.requestProperty("name");
                     const sUnit =
                         await oProductContext.requestProperty("unit");
+                    const sProductNumber =
+                        await oProductContext.requestProperty("productNumber");
                     const vPrice =
                         await oProductContext.requestProperty("price");
                     const iQuantity =
@@ -1076,6 +1083,10 @@ sap.ui.define(
                     }
                     oModel.setProperty(sPath + "/product_ID", sProductID);
                     oModel.setProperty(sPath + "/productName", sProductName);
+                    oModel.setProperty(
+                        sPath + "/productNumber",
+                        sProductNumber || ""
+                    );
                     oModel.setProperty(sPath + "/unit", sUnit);
                     oModel.setProperty(
                         sPath + "/unitPrice",
@@ -1126,6 +1137,7 @@ sap.ui.define(
                     const aAiItems = aResolvedItems.map(function (oItem) {
                         return {
                             product_ID: oItem.product_ID,
+                            productNumber: oItem.productNumber || "",
                             productName: oItem.productName || "",
                             unit: oItem.unit || "",
                             quantity: Number(oItem.quantity),
@@ -1193,6 +1205,8 @@ sap.ui.define(
                             if (oChange.product_ID &&
                                 oChange.product_ID !== oLine.product_ID) {
                                 oLine.product_ID = oChange.product_ID;
+                                oLine.productNumber =
+                                    oChange.productNumber || "";
                                 oLine.productName = oChange.productName || "";
                                 oLine.unit = oChange.unit || "";
                                 oLine.unitPrice = (
@@ -1276,6 +1290,8 @@ sap.ui.define(
                                             action: "update",
                                             position: Number(oLine.position),
                                             product_ID: oSuggestion.productId,
+                                            productNumber:
+                                                oProduct.productNumber || "",
                                             productName:
                                                 oSuggestion.productName,
                                             unit: oProduct.unit || "",
@@ -1292,6 +1308,7 @@ sap.ui.define(
                                 const fTotalPrice = fUnitPrice * iQuantity;
                                 return this._addItemsWithDependencies([{
                                     product_ID: oSuggestion.productId,
+                                    productNumber: oProduct.productNumber || "",
                                     productName: oSuggestion.productName,
                                     unit: oProduct.unit || "",
                                     quantity: iQuantity,
@@ -2322,6 +2339,7 @@ sap.ui.define(
                                 await this._addItemsWithDependencies(
                                     aAuto.map((oItem) => ({
                                         product_ID: oItem.product_ID,
+                                        productNumber: oItem.productNumber,
                                         productName: oItem.productName,
                                         unit: oItem.unit || "",
                                         quantity: Number(oItem.quantity),
@@ -2424,6 +2442,7 @@ sap.ui.define(
                     const sDraftSuggestionDependencies =
                         await this._addItemsWithDependencies([{
                             product_ID: oSuggestion.product_ID,
+                            productNumber: oSuggestion.productNumber,
                             productName: oSuggestion.productName,
                             unit: oSuggestion.unit || "",
                             quantity: iQuantity,
@@ -2579,6 +2598,7 @@ sap.ui.define(
                     const sRecommendationDependencies =
                         await this._addItemsWithDependencies([{
                             product_ID: oRecommendation.product_ID,
+                            productNumber: oRecommendation.productNumber,
                             productName: oRecommendation.productName,
                             unit: oRecommendation.unit || "",
                             quantity: iRecommendedQuantity,

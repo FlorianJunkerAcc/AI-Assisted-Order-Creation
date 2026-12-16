@@ -145,6 +145,18 @@
     background: none !important;
 }
 
+/* Spaltenbreiten der Bestellpositionen-Tabelle.
+   Die schmalen Spalten wachsen mit der Bildschirmbreite (vw), bleiben aber
+   zwischen einem Minimum und einem Maximum (clamp). Die Produktspalte hat
+   keine Breite und bekommt den gesamten Rest. */
+.orderColPosition     { width: 5rem !important; }
+.orderColProductNumber { width: clamp(6.5rem, 9vw, 10rem) !important; }
+.orderColQuantity     { width: clamp(8.5rem, 9vw, 11rem) !important; }
+.orderColUnit         { width: clamp(5rem, 5.5vw, 6.5rem) !important; }
+.orderColUnitPrice    { width: clamp(6.5rem, 7.5vw, 9rem) !important; }
+.orderColTotalPrice   { width: clamp(7rem, 8vw, 9.5rem) !important; }
+.orderColActions      { width: 3rem !important; }
+
 /* Grüne Markierung bereits enthaltener Produkte in der Produktauswahl.
    Farbintensität bewusst analog zum lila Clarification-Block gehalten. */
 .productValueHelpTable .productAlreadyInOrder > td {

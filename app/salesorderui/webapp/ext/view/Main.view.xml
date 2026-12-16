@@ -42,27 +42,30 @@
                                  weiter unten in dieser View - dadurch bleibt diese Seite clean.   -->
 <Table id="orderItemsTable" width="100%" growing="true" growingThreshold="10" sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noProductsAdded}" items="{order>/items}">
 <columns>
-<!--   Spaltenbreiten: schmale Spalten haben feste Breiten (rem, skaliert mit der Schrift); die Produktspalte hat keine Breite und erhaelt den gesamten Rest.   -->
-<Column id="positionColumn" width="3.5rem" hAlign="Center">
-<Text id="positionColumnText" text="{i18n>position}"/>
+<!--   Spaltenbreiten: siehe style.css (.orderCol...). Die schmalen Spalten wachsen mit der Bildschirmbreite zwischen einem Minimum und einem Maximum, die Produktspalte nimmt den Rest.
+                 Auf dem Handy (unter Tablet-Breite) rutschen Position, Produktnummer, Einheit und Preise unter die Zeile, damit die Produktbeschreibung Platz hat.   -->
+<Column id="positionColumn" styleClass="orderColPosition" hAlign="Center" demandPopin="true" minScreenWidth="Tablet">
+<Text id="positionColumnText" text="{i18n>position}" wrapping="false"/>
+</Column>
+<Column id="productNumberColumn" styleClass="orderColProductNumber" demandPopin="true" minScreenWidth="Tablet">
+<Text id="productNumberColumnText" text="{i18n>productNumber}" wrapping="false"/>
 </Column>
 <Column id="productColumn">
 <Text id="productColumnText" text="{i18n>product}"/>
 </Column>
-<Column id="quantityColumn" width="8.5rem" hAlign="Center">
+<Column id="quantityColumn" styleClass="orderColQuantity" hAlign="Center">
 <Text id="quantityColumnText" text="{i18n>quantity}"/>
 </Column>
-<!--   Auf dem Handy (unter Tablet-Breite) rutscht die Einheit unter die Zeile, damit die Produktbeschreibung Platz hat.   -->
-<Column id="unitColumn" width="5.5rem" hAlign="Center" demandPopin="true" minScreenWidth="Tablet">
+<Column id="unitColumn" styleClass="orderColUnit" hAlign="Center" demandPopin="true" minScreenWidth="Tablet">
 <Text id="unitColumnText" text="{i18n>unit}"/>
 </Column>
-<Column id="unitPriceColumn" width="7rem" hAlign="End" demandPopin="true" minScreenWidth="Tablet">
+<Column id="unitPriceColumn" styleClass="orderColUnitPrice" hAlign="End" demandPopin="true" minScreenWidth="Tablet">
 <Text id="unitPriceColumnText" text="{i18n>unitPrice}"/>
 </Column>
-<Column id="totalPriceColumn" width="7.5rem" hAlign="End" demandPopin="true" minScreenWidth="Tablet">
+<Column id="totalPriceColumn" styleClass="orderColTotalPrice" hAlign="End" demandPopin="true" minScreenWidth="Tablet">
 <Text id="totalPriceColumnText" text="{i18n>totalPrice}"/>
 </Column>
-<Column id="actionsColumn" width="3rem" hAlign="End">
+<Column id="actionsColumn" styleClass="orderColActions" hAlign="End">
 <Text id="actionsColumnText" text=""/>
 </Column>
 </columns>
@@ -70,6 +73,7 @@
 <ColumnListItem id="orderItemTemplate">
 <cells>
 <Text id="positionText" text="{order>position}"/>
+<Text id="productNumberText" text="{order>productNumber}" wrapping="false"/>
 <HBox id="productSelect" width="100%" alignItems="Center">
 <Input id="productSelectInput" width="100%" value="{order>productName}" placeholder="{i18n>selectProduct}" editable="false" class="productDisplayField"><layoutData><FlexItemData growFactor="1" baseSize="0" minWidth="0"/></layoutData></Input>
 <Button id="productValueHelpButton" icon="sap-icon://value-help" type="Transparent" tooltip="Select Product" press=".onProductValueHelpRequest"/>
