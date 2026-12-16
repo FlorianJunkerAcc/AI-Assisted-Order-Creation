@@ -47,8 +47,8 @@
 <Column id="positionColumn" styleClass="orderColPosition" hAlign="Center" demandPopin="true" minScreenWidth="Tablet">
 <Text id="positionColumnText" text="{i18n>position}" wrapping="false"/>
 </Column>
-<Column id="productNumberColumn" styleClass="orderColProductNumber" demandPopin="true" minScreenWidth="Tablet">
-<Text id="productNumberColumnText" text="{i18n>productNumber}" wrapping="false"/>
+<Column id="orderItemProductNumberColumn" styleClass="orderColProductNumber" demandPopin="true" minScreenWidth="Tablet">
+<Text id="orderItemProductNumberColumnText" text="{i18n>productNumber}" wrapping="false"/>
 </Column>
 <Column id="productColumn">
 <Text id="productColumnText" text="{i18n>product}"/>
@@ -73,7 +73,7 @@
 <ColumnListItem id="orderItemTemplate">
 <cells>
 <Text id="positionText" text="{order>position}"/>
-<Text id="productNumberText" text="{order>productNumber}" wrapping="false"/>
+<Text id="orderItemProductNumberText" text="{order>productNumber}" wrapping="false"/>
 <HBox id="productSelect" width="100%" alignItems="Center">
 <Input id="productSelectInput" width="100%" value="{order>productName}" placeholder="{i18n>selectProduct}" editable="false" class="productDisplayField"><layoutData><FlexItemData growFactor="1" baseSize="0" minWidth="0"/></layoutData></Input>
 <Button id="productValueHelpButton" icon="sap-icon://value-help" type="Transparent" tooltip="Select Product" press=".onProductValueHelpRequest"/>
