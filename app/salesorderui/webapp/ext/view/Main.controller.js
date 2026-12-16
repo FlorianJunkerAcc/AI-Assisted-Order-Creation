@@ -31,11 +31,21 @@ sap.ui.define(
                         arguments
                     );
                     // SAP-Logo aus der UI5-Bibliothek (kein eigenes Bild noetig)
-                    this.byId("sapLogo").setSrc(
-                        sap.ui.require.toUrl(
-                            "sap/ui/core/mimes/logo/sap_50x26.png"
-                        )
-                    );
+                    // Die Controls existieren in onInit noch nicht, daher
+                    // erst nach dem ersten Rendern setzen.
+                    const oLogoView = this.getView();
+                    const fnSetLogo = () => {
+                        const oLogo = this.byId("sapLogo");
+                        if (oLogo) {
+                            oLogo.setSrc(
+                                sap.ui.require.toUrl(
+                                    "sap/ui/core/mimes/logo/sap_50x26.png"
+                                )
+                            );
+                            oLogoView.detachAfterRendering(fnSetLogo);
+                        }
+                    };
+                    oLogoView.attachAfterRendering(fnSetLogo);
                     this.getView().setModel(
                         new JSONModel({
                             items: [],
