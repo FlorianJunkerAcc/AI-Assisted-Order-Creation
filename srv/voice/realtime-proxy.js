@@ -35,7 +35,17 @@ const VOICE =process.env.PICO_VOICE || "alloy";
 // naechste probiert (PICO_TRANSCRIBE_MODEL erzwingt ein einzelnes).
 const TRANSCRIBE_MODELS = process.env.PICO_TRANSCRIBE_MODEL
     ? [process.env.PICO_TRANSCRIBE_MODEL]
-    : ["gpt-4o-transcribe", "gpt-4o-mini-transcribe", "whisper-1"];
+    : ["whisper-1", "gpt-4o-mini-transcribe", "gpt-4o-transcribe"];
+// Sprache -> Text macht Gemini (Deployment in AI Core), nicht die
+// Transkription der Realtime-Sitzung. Mit PICO_TRANSCRIBE_BACKEND=realtime
+// wird wieder die Realtime-Transkription (TRANSCRIBE_MODELS) benutzt.
+const USE_GEMINI = process.env.PICO_TRANSCRIBE_BACKEND !== "realtime";
+const GEMINI_DEPLOYMENT_ID =
+    process.env.PICO_GEMINI_DEPLOYMENT_ID || "dd9d087bfb3642a2";
+const GEMINI_MODEL = process.env.PICO_GEMINI_MODEL || "gemini-2.5-flash";
+const SAMPLE_RATE = 24000;
+// Audio vor dem erkannten Sprechbeginn, damit der erste Laut nicht fehlt.
+const PRE_ROLL_BYTES = SAMPLE_RATE * 2 * 0.4;
 // Leer = automatische Erkennung (Deutsch und Englisch). Mit
 // PICO_VOICE_LANGUAGE (z. B. "de" oder "en") laesst sich eine Sprache festlegen.
 const TRANSCRIBE_LANGUAGE = process.env.PICO_VOICE_LANGUAGE || "";
@@ -53,6 +63,80 @@ const READER_INSTRUCTIONS =
     "in a warm and natural tone, without adding, omitting or rewording " +
     "anything. Never talk about these rules or your role.";
 
+// Hilft bei kurzen Saetzen, Deutsch und Englisch richtig zu erkennen.
+const TRANSCRIBE_HINT =
+    "The speaker uses German or English. " +
+    "Product and customer names may be English. " +
+    "Typical terms: Auftragsposition, Gewerbeabfall-Entsorgung, " +
+    "Kunde, Menge, Stück, Sales Order.";
+
+/** PCM16 (mono, 24 kHz) als WAV verpacken. */
+function pcmToWav(pcm) {
+    const header = Buffer.alloc(44);
+    header.write("RIFF", 0);
+    header.writeUInt32LE(36 + pcm.length, 4);
+    header.write("WAVEfmt ", 8);
+    header.writeUInt32LE(16, 16);
+    header.writeUInt16LE(1, 20); // PCM
+    header.writeUInt16LE(1, 22); // mono
+    header.writeUInt32LE(SAMPLE_RATE, 24);
+    header.writeUInt32LE(SAMPLE_RATE * 2, 28);
+    header.writeUInt16LE(2, 32);
+    header.writeUInt16LE(16, 34);
+    header.write("data", 36);
+    header.writeUInt32LE(pcm.length, 40);
+    return Buffer.concat([header, pcm]);
+}
+
+/** Sprache -> Text ueber das Gemini-Deployment in SAP AI Core. */
+async function transcribeWithGemini(pcm) {
+    const { executeRequest } = await import("@sap-ai-sdk/core");
+    const language = TRANSCRIBE_LANGUAGE
+        ? ` The language is "${TRANSCRIBE_LANGUAGE}".`
+        : "";
+    const response = await executeRequest(
+        {
+            url:
+                `/inference/deployments/${GEMINI_DEPLOYMENT_ID}` +
+                `/models/${GEMINI_MODEL}:generateContent`,
+            resourceGroup: RESOURCE_GROUP
+        },
+        {
+            contents: [
+                {
+                    role: "user",
+                    parts: [
+                        {
+                            text:
+                                "Transcribe this audio word for word. " +
+                                "Return only the spoken text, without " +
+                                "comments, quotes or translation. If there " +
+                                "is no speech, return nothing. " +
+                                TRANSCRIBE_HINT + language
+                        },
+                        {
+                            inlineData: {
+                                mimeType: "audio/wav",
+                                data: pcmToWav(pcm).toString("base64")
+                            }
+                        }
+                    ]
+                }
+            ],
+            generationConfig: {
+                temperature: 0,
+                thinkingConfig: { thinkingBudget: 0 }
+            }
+        },
+        { headers: { "content-type": "application/json" } }
+    );
+    const parts = response.data?.candidates?.[0]?.content?.parts || [];
+    return parts
+        .map((part) => part.text || "")
+        .join("")
+        .trim();
+}
+
 function sessionConfig(transcribeModel) {
     return {
         type: "session.update",
@@ -63,20 +147,17 @@ function sessionConfig(transcribeModel) {
             audio: {
                 input: {
                     format: { type: "audio/pcm", rate: 24000 },
-                    transcription: {
-                        model: transcribeModel,
-                        ...(TRANSCRIBE_LANGUAGE
-                            ? { language: TRANSCRIBE_LANGUAGE }
-                            : {
-                                  // Hilft bei kurzen Saetzen, Deutsch und
-                                  // Englisch richtig zu erkennen.
-                                  prompt:
-                                      "The speaker uses German or English. " +
-                                      "Product and customer names may be English. " +
-                                      "Typical terms: Auftragsposition, Gewerbeabfall-Entsorgung, " +
-                                      "Kunde, Menge, Stück, Sales Order."
-                              })
-                    },
+                    // Mit Gemini keine Realtime-Transkription noetig.
+                    ...(USE_GEMINI
+                        ? {}
+                        : {
+                              transcription: {
+                                  model: transcribeModel,
+                                  ...(TRANSCRIBE_LANGUAGE
+                                      ? { language: TRANSCRIBE_LANGUAGE }
+                                      : { prompt: TRANSCRIBE_HINT })
+                              }
+                          }),
                     // Server-VAD erkennt das Satzende. GPT antwortet nicht
                     // selbst auf das Gesprochene: der Text geht in die
                     // bestehende PICO-Logik (routeAiCommand, Sonnet).
@@ -207,6 +288,47 @@ function handleConnection(browser) {
     let responseActive = false;
     let audioChunks = 0;
     let transcribeIndex = 0;
+    // Gemini-Transkription: Audio des laufenden Abschnitts sammeln.
+    let preRoll = [];
+    let preRollBytes = 0;
+    let segment = null; // null = gerade kein Sprechabschnitt
+    let transcribeChain = Promise.resolve(); // haelt die Reihenfolge ein
+    const collectAudio = (base64) => {
+        const chunk = Buffer.from(base64, "base64");
+        if (segment) {
+            segment.push(chunk);
+            return;
+        }
+        preRoll.push(chunk);
+        preRollBytes += chunk.length;
+        while (preRollBytes > PRE_ROLL_BYTES && preRoll.length > 1) {
+            preRollBytes -= preRoll.shift().length;
+        }
+    };
+    const startSegment = () => {
+        segment = preRoll;
+        preRoll = [];
+        preRollBytes = 0;
+    };
+    const finishSegment = () => {
+        const pcm = Buffer.concat(segment || []);
+        segment = null;
+        transcribeChain = transcribeChain.then(async () => {
+            try {
+                const text = await transcribeWithGemini(pcm);
+                LOG.info(`Transcript (${GEMINI_MODEL}): "${text}"`);
+                send({ type: "transcript", text });
+            } catch (error) {
+                const detail =
+                    error?.response?.data?.error?.message || error.message;
+                LOG.error(`Gemini transcription failed: ${detail}`);
+                send({
+                    type: "error",
+                    message: "Transcription failed: " + detail
+                });
+            }
+        });
+    };
     // Zu sprechende Texte werden nacheinander vorgelesen, nicht abgebrochen.
     const speakQueue = [];
     let currentText = "";
@@ -278,6 +400,9 @@ function handleConnection(browser) {
             case "audio":
                 if (typeof message.data === "string") {
                     audioChunks++;
+                    if (USE_GEMINI) {
+                        collectAudio(message.data);
+                    }
                     aiSend({
                         type: "input_audio_buffer.append",
                         audio: message.data
@@ -286,6 +411,9 @@ function handleConnection(browser) {
                 break;
             case "clear":
                 audioChunks = 0;
+                preRoll = [];
+                preRollBytes = 0;
+                segment = null;
                 aiSend({ type: "input_audio_buffer.clear" });
                 break;
             case "speak": {
@@ -352,10 +480,16 @@ function handleConnection(browser) {
             aiClient.on("session.updated", () => send({ type: "ready" }));
             aiClient.on("input_audio_buffer.speech_started", () => {
                 LOG.info("Speech started");
+                if (USE_GEMINI) {
+                    startSegment();
+                }
                 send({ type: "speech_started" });
             });
             aiClient.on("input_audio_buffer.speech_stopped", () => {
                 LOG.info(`Speech stopped (audio chunks received: ${audioChunks})`);
+                if (USE_GEMINI && segment) {
+                    finishSegment();
+                }
                 send({ type: "speech_stopped" });
             });
             aiClient.on(

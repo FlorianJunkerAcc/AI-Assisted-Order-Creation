@@ -428,13 +428,11 @@
 }
 
 /* SAP-Logo links oben neben dem Seitentitel */
-.picoHeaderLogo {
-    position: fixed !important;
-    top: 0.8rem;
-    left: 1rem;
-    z-index: 10;
-    pointer-events: none;
-}
 .sapFDynamicPageTitleMainHeading {
+    background: var(--pico-logo) no-repeat left center;
+    background-size: auto 2.25rem;
     padding-left: 5.5rem;
+    min-height: 2.25rem;
+    display: flex;
+    align-items: center;
 }
